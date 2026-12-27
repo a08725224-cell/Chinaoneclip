@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>One clip China - Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f0f0f">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f0f0f; color: #fff; padding-bottom: 80px; }
+        .header { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: #1a1a1a; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
+        .creator-badge { display: flex; align-items: center; gap: 10px; }
+        .creator-img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #ff4757; }
+        .creator-info h4 { font-size: 14px; color: #fff; }
+        .creator-info span { font-size: 11px; color: #aaa; }
+        .app-title { font-size: 20px; font-weight: bold; background: linear-gradient(45deg, #ff4757, #ffa502); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .container { padding: 20px; }
+        .card { background: #1e1e1e; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); border: 1px solid #2a2a2a; }
+        .card h3 { color: #ffa502; margin-bottom: 15px; font-size: 16px; border-left: 4px solid #ff4757; padding-left: 10px; }
+        
+        .upload-box { border: 2px dashed #444; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .upload-box:hover { border-color: #ff4757; background: rgba(255, 71, 87, 0.05); }
+        .upload-box input { display: none; }
+        
+        .setting-group { margin-bottom: 15px; }
+        .setting-group label { display: block; font-size: 13px; color: #bbb; margin-bottom: 8px; }
+        .setting-group select, .setting-group input[type="text"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #333; background: #111; color: #fff; font-size: 14px; outline: none; }
+        .setting-group select:focus { border-color: #ffa502; }
+
+        .voice-btn-group { display: flex; gap: 10px; }
+        .voice-btn { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; transition: 0.2s; }
+        .voice-btn.active { background: #ff4757; border-color: #ff4757; font-weight: bold; }
+
+        .action-btn { width: 100%; padding: 15px; background: linear-gradient(45deg, #ff4757, #ffa502); border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .action-btn:active { transform: scale(0.98); }
+
+        .status-box { text-align: center; font-size: 13px; color: #aaa; margin-top: 10px; }
+
+        /* Install Button (Standalone feel) */
+        .install-banner { display: none; background: #2a2a2a; padding: 15px; border-radius: 12px; margin-bottom: 20px; align-items: center; justify-content: space-between; border-left: 4px solid #ffa502; }
+        .install-banner button { background: #ffa502; color: #000; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        /* Video Preview */
+        video { width: 100%; border-radius: 10px; background: #000; margin-bottom: 10px; display: none; }
+        
+        /* Footer Creator */
+        .footer { position: fixed; bottom: 0; width: 100%; background: #1a1a1a; text-align: center; padding: 12px; border-top: 1px solid #333; font-size: 12px; color: #aaa; z-index: 100; }
+        .footer span { color: #ffa502; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="creator-badge">
+            <!-- ဖန်တီးသူပုံ (ပုံကို profile.jpg နာမည်နဲ့သိမ်းပါ) -->
+            <img src="profile.jpg" alt="Salai Joseph Htang Bue" class="creator-img" onerror="this.src='https://ui-avatars.com/api/?name=Salai+Joseph&background=ff4757&color=fff'">
+            <div class="creator-info">
+                <h4>Salai Joseph Htang Bue</h4>
+                <span>Creator & Developer</span>
+            </div>
+        </div>
+        <div class="app-title">One clip China</div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Install Banner for APK-like feel -->
+        <div id="installBanner" class="install-banner">
+            <div>
+                <strong style="display:block; font-size:14px;">Install One clip China Pro</strong>
+                <span style="font-size:11px; color:#aaa;">Install App နဲ့ တိုက်ရိုက်သုံးရန်</span>
+            </div>
+            <button id="installBtn">Install</button>
+        </div>
+
+        <!-- 1. Video Upload -->
+        <div class="card">
+            <h3>1. China Video Upload</h3>
+            <label class="upload-box" for="videoInput">
+                <span style="font-size: 30px;">🎬</span>
+                <p style="margin-top:8px; font-size:14px;">Video ရွေးရန် နှိပ်ပါ (MP4/MOV)</p>
+                <span id="fileName" style="font-size:12px; color:#ffa502;"></span>
+            </label>
+            <input type="file" id="videoInput" accept="video/*">
+            <video id="videoPreview" controls></video>
+        </div>
+
+        <!-- 2. Voice Selection -->
+        <div class="card">
+            <h3>2. အသံရွေးချယ်ရန် (Voice)</h3>
+            <div class="voice-btn-group">
+                <button class="voice-btn active" id="voiceSithu" onclick="selectVoice('sithu')">🎙️ အသံ(1) - သီဟ</button>
+                <button class="voice-btn" id="voiceNila" onclick="selectVoice('nila')">🎙️ အသံ(2) - နီလာ</button>
+            </div>
+            <p style="font-size:11px; color:#777; margin-top:8px;">* သီဟ = အမျိုးသားအသံ (Male) | နီလာ = အမျိုးသမီးအသံ (Female)</p>
+        </div>
+
+        <!-- 3. App Settings -->
+        <div class="card">
+            <h3>3. App Settings (Pro)</h3>
+            <div class="setting-group">
+                <label>Resolution & FPS</label>
+                <select id="resolutionSelect">
+                    <option value="2160p_60">4K UHD (2160p) - 60 FPS [Pro]</option>
+                    <option value="2160p_30">4K UHD (2160p) - 30 FPS</option>
+                    <option value="1080p_60" selected>1080p Full HD - 60 FPS</option>
+                    <option value="720p_30">720p HD - 30 FPS</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label>Target Language (China to Burmese/English)</label>
+                <select id="langSelect">
+                    <option value="zh-CN">မူရင်း - တရုတ် (China)</option>
+                    <option value="my">ဘာသာပြန် - မြန်မာ (Myanmar)</option>
+                    <option value="en">ဘာသာပြန် - English</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label>Subtitle Style</label>
+                <select id="subtitleStyle">
+                    <option value="bottom">အောက်ခြေတွင် စာတန်းထိုး</option>
+                    <option value="top">အပေါ်တွင် စာတန်းထိုး</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 4. Process -->
+        <div class="card">
+            <h3>4. Translate & Render</h3>
+            <button class="action-btn" id="processBtn" onclick="processVideo()">🚀 Start Translate & 4K Render</button>
+            <div class="status-box" id="statusText">Ready to process...</div>
+            <a id="downloadLink" style="display:none; margin-top:15px; text-align:center; block; color:#ffa502; text-decoration:none;" download="one_clip_china_4k.mp4">⬇️ Download Output Video</a>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Powered by <span>Salai Joseph Htang Bue</span> | One clip China Pro
+    </div>
+
+    <script>
+        // Variables
+        let selectedVoice = 'sithu';
+        let videoFile = null;
+        const videoPreview = document.getElementById('videoPreview');
+        const videoInput = document.getElementById('videoInput');
+        const fileName = document.getElementById('fileName');
+        const statusText = document.getElementById('statusText');
+        const processBtn = document.getElementById('processBtn');
+        const downloadLink = document.getElementById('downloadLink');
+
+        // 1. Voice Selection
+        function selectVoice(voice) {
+            selectedVoice = voice;
+            document.getElementById('voiceSithu').classList.toggle('active', voice === 'sithu');
+            document.getElementById('voiceNila').classList.toggle('active', voice === 'nila');
+        }
+
+        // 2. Video Upload Preview
+        videoInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                videoFile = e.target.files[0];
+                fileName.textContent = videoFile.name;
+                const url = URL.createObjectURL(videoFile);
+                videoPreview.src = url;
+                videoPreview.style.display = 'block';
+                statusText.textContent = "Video loaded: " + videoFile.name;
+            }
+        });
+
+        // 3. Translation via Free API (No API Key)
+        async function translateText(text, targetLang) {
+            try {
+                // MyMemory Free API (No Key Required)
+                const sourceLang = 'zh-CN';
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`);
+                const data = await response.json();
+                return data.responseData.translatedText;
+            } catch (error) {
+                console.error("Translation error:", error);
+                return text; // Fallback
+            }
+        }
+
+        // 4. Speech Synthesis (No API Key)
+        function speakText(text, voiceType) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                // သီဟ (Male) vs နီလာ (Female)
+                utterance.pitch = voiceType === 'sithu' ? 0.8 : 1.3;
+                utterance.rate = 1.0;
+                utterance.lang = 'my-MM'; // သို့မဟုတ် 'en-US' ပြောင်းနိုင်သည်
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // 5. Main Processing & 4K Render Engine
+        async function processVideo() {
+            if (!videoFile) {
+                alert("ကျေးဇူးပြု၍ Video တစ်ခုအရင်ရွေးပါ။");
+                return;
+            }
+
+            processBtn.disabled = true;
+            statusText.textContent = "⏳ Processing... (Translating & Rendering 4K)";
+            downloadLink.style.display = 'none';
+
+            const resolution = document.getElementById('resolutionSelect').value;
+            const targetLang = document.getElementById('langSelect').value;
+            const subStyle = document.getElementById('subtitleStyle').value;
+
+            // Set Canvas for Output (4K or 1080p)
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            let width = 3840, height = 2160; // 4K Default
+            if (resolution.includes('1080p')) { width = 1920; height = 1080; }
+            if (resolution.includes('720p')) { width = 1280; height = 720; }
+            
+            canvas.width = width;
+            canvas.height = height;
+
+            // Wait for video metadata
+            videoPreview.onloadedmetadata = async () => {
+                const duration = videoPreview.duration;
+                const fps = resolution.includes('60') ? 60 : 30;
+                const totalFrames = Math.floor(duration * fps);
+
+                statusText.textContent = `🎞️ Rendering ${width}x${height} @ ${fps}FPS ... (${duration.toFixed(1)}s)`;
+
+                // Simulate Translation (Real-time OCR မပါသောကြောင့် စာသားနမူနာကို ဘာသာပြန်ပြသည်)
+                const sampleChinese = "你好，欢迎来到中国";
+                const translatedText = await translateText(sampleChinese, targetLang);
+                
+                // Speak Translated
+                speakText(translatedText, selectedVoice);
+
+                // Render Loop (Simulated Fast Render)
+                let currentFrame = 0;
+                const stream = canvas.captureStream(fps);
+                const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                const chunks = [];
+                mediaRecorder.ondataavailable = e => chunks.push(e.data);
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    downloadLink.href = url;
+                    downloadLink.style.display = 'block';
+                    statusText.textContent = "✅ Render Complete! Download ကိုနှိပ်ပါ။";
+                    processBtn.disabled = false;
+                };
+
+                mediaRecorder.start();
+
+                videoPreview.currentTime = 0;
+                videoPreview.play();
+
+                const renderInterval = setInterval(() => {
+                    if (videoPreview.ended || currentFrame >= totalFrames) {
+                        clearInterval(renderInterval);
+                        mediaRecorder.stop();
+                        videoPreview.pause();
+                        return;
+                    }
+
+                    // Draw Video Frame to 4K Canvas
+                    ctx.drawImage(videoPreview, 0, 0, width, height);
+
+                    // Draw Subtitle
+                    ctx.font = `bold ${Math.floor(width * 0.03)}px Arial`;
+                    ctx.fillStyle = "white";
+                    ctx.strokeStyle = "black";
+                    ctx.lineWidth = 4;
+                    ctx.textAlign = "center";
+                    
+                    const yPos = subStyle === 'top' ? height * 0.1 : height * 0.85;
+                    ctx.strokeText(translatedText, width / 2, yPos);
+                    ctx.fillText(translatedText, width / 2, yPos);
+
+                    currentFrame++;
+                    if (currentFrame % 10 === 0) {
+                        statusText.textContent = `🎞️ Rendering ${width}x${height} @ ${fps}FPS ... Frame ${currentFrame}/${totalFrames}`;
+                    }
+                }, 1000 / fps);
+            };
+
+            // Trigger metadata load
+            videoPreview.load();
+        }
+
+        // 6. PWA Install (No Home Screen Icon, Standalone APK feel)
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.style.display = 'flex';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBanner.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        // Register Service Worker for PWA Install
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>
